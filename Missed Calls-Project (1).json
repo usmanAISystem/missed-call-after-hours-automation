@@ -1,0 +1,290 @@
+{
+  "name": "Missed Calls-Project",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "78bde1aa-5072-48f2-b8bd-dbf90b3b7dc9",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        16
+      ],
+      "id": "f24383db-0209-4f20-a6c1-8bc89920e16d",
+      "name": "Webhook",
+      "webhookId": "78bde1aa-5072-48f2-b8bd-dbf90b3b7dc9"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "2b35fdf8-02ef-406e-95ab-379ad5f92102",
+              "leftValue": "={{ $now.hour >= 22 || $now.hour < 8 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        336,
+        16
+      ],
+      "id": "971b1db6-b394-4052-89d4-b8ee264316ec",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "197nXQRhNT5G_egEeqYnM9nds4Kbj4sMx1gSttQOqUQc",
+          "mode": "list",
+          "cachedResultName": "Missed Calls - Project ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/197nXQRhNT5G_egEeqYnM9nds4Kbj4sMx1gSttQOqUQc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/197nXQRhNT5G_egEeqYnM9nds4Kbj4sMx1gSttQOqUQc/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Phone": "={{ 'XXX-XXX-' + $json.body.From.slice(-4) }}",
+            "Call Time": "={{ $now.toISO() }}",
+            "Is After Hours ": "TRUE",
+            "Status": "Missed - After Hours",
+            "Email sent": "No",
+            "Review Sent": "No"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Call Time",
+              "displayName": "Call Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Is After Hours ",
+              "displayName": "Is After Hours ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email sent",
+              "displayName": "Email sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Review Sent",
+              "displayName": "Review Sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        688,
+        0
+      ],
+      "id": "87c1a3ff-8c73-40cb-b4a9-b8326491dea2",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "1B9ATGZ0WrFRpcIl",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "muhammadusmanrajput514@gmail.com",
+        "subject": "Missed Call - After Hours",
+        "message": "=New missed call received after hours. Masked Phone: XXX-XXX-{{ $('Webhook').first().json.body.From.slice(-4) }}. Time:{{ $now.toISO() }}. Please callback in morning.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        64,
+        256
+      ],
+      "id": "8a76527f-e2ff-48b6-bf21-f95a694d3745",
+      "name": "Send a message",
+      "webhookId": "d6cb39c3-4b9a-4f07-b960-843ac70ce7cc",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ADM7rr0jHQWjR5qd",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "muhammadusmanrajput514@gmail.com",
+        "subject": "How was your experience? Please leave a Google Review ",
+        "message": "=Thanks for calling us after hours. Masked Phone: XXX-XXX-{{ $('Webhook').first().json.body.From.slice(-4) }}. Please leave a Google Review here: https://g.page/r/your-business/review",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        704,
+        256
+      ],
+      "id": "373e4718-c244-4de7-94c6-bc17655ba155",
+      "name": "Send a message1",
+      "webhookId": "bb602d07-d915-441a-bbcf-da88f519521a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ADM7rr0jHQWjR5qd",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 1,
+        "unit": "hours"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.2,
+      "position": [
+        400,
+        256
+      ],
+      "id": "7a8875cc-87e6-4905-9d78-14f2384f7cfa",
+      "name": "Wait",
+      "webhookId": "613a300f-abba-442d-8c8e-e2f5f9836220"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "32b1b63c-9661-4336-94f2-c4ba371fbe1f",
+  "meta": {
+    "instanceId": "308e796c10df75f4270b0baff60511911fdb17e6cfadeaa822638f6b818afb15"
+  },
+  "nodeGroups": [],
+  "id": "IkcwGAC7hzoSRPdj",
+  "tags": []
+}
